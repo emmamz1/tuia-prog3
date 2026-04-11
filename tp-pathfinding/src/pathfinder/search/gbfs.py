@@ -20,10 +20,31 @@ class GreedyBestFirstSearch:
 
         # Initialize reached with the initial state
         reached = {}
-        reached[root.state] = root.cost
-
+        reached[root.state] = True
+        
+        # Si la raiz es el objetivo
+        if grid.objective_test(root.state):
+            return Solution(root, reached)
+        
         # Initialize frontier with the root node
-        # TODO Complete the rest!!
-        # ...
+        frontier = PriorityQueueFrontier()
 
+        # Funcion auxiliar para Manhattan
+        def heuristic(state):
+            r1,c1 = state
+            r2, c2 = grid.end
+            return abs(r1-r2) + abs(c1-c2)
+        
+        frontier.add(root, heuristic(root.state))
+        while not frontier.is_empty():
+            node = frontier.pop()
+            for action in grid.actions(node.state):
+                new_state = grid.result(node.state, action)
+                if new_state not in reached:
+                    reached[new_state] = True
+                    new_cost = node.cost + grid.individual_cost(node.state, action)
+                    new_node = Node("", state=new_state, cost=new_cost, parent=node, action=action)
+                    if grid.objective_test(new_state):
+                        return Solution(new_node, reached)
+                    frontier.add(new_node, heuristic(new_state))
         return NoSolution(reached)
