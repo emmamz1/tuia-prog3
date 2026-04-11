@@ -20,10 +20,35 @@ class UniformCostSearch:
 
         # Initialize reached with the initial state
         reached = {}
-        reached[root.state] = root.cost
+
+
 
         # Initialize frontier with the root node
-        # TODO Complete the rest!!
-        # ...
+        frontier = PriorityQueueFrontier()
+        frontier.add(root, root.cost)
+        reached[root.state] = root.cost
+        # Loop principal
+        while not frontier.is_empty():
+            node = frontier.pop() # Extraer el nodo mas antiguo
+            if grid.objective_test(node.state):
+                return Solution(node)
 
+            # Expandir nodo
+            for action in grid.actions(node.state):
+                # Guardar estado resultante
+                new_state = grid.result(node.state, action)
+                new_cost = node.cost + grid.individual_cost(node.state, action)
+                # Si el nodo no estaba alcanzado lo guardo
+                if new_state not in reached or new_cost < reached[new_state]:
+                    #new_cost = node.cost + grid.individual_cost(node.state, action)
+                    new_node = Node("", state=new_state, cost=new_cost, parent=node, action=action)
+                    reached[new_state] = new_cost
+                # Probar si el nuevo nodo es el objetivo
+                # Si no lo es, lo agrego a la frontera
+                    frontier.add(new_node, new_cost)
+
+
+        # Si la frontera se vacia sin encontrar objetivo, no hay solucion
         return NoSolution(reached)
+
+

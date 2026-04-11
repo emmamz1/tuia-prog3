@@ -22,8 +22,27 @@ class AStarSearch:
         reached = {}
         reached[root.state] = root.cost
 
-        # Initialize frontier with the root node
-        # TODO Complete the rest!!
-        # ...
+        # Funcion auxiliar para Manhattan
+        def heuristic(state):
+            r1,c1 = state
+            r2, c2 = grid.end
+            return abs(r1-r2) + abs(c1-c2)
 
+        # Initialize frontier with the root node
+        frontier = PriorityQueueFrontier()
+        frontier.add(root, root.cost + heuristic(root.state))
+        
+        
+        
+        while  not frontier.is_empty():
+            node = frontier.pop()
+            if grid.objective_test(node.state):
+                return Solution(node=node, reached=reached)
+            for a in grid.actions(node.state):
+                s = grid.result(node.state, a)
+                c = node.cost + grid.individual_cost(node.state, a)
+                if s not in reached or c < reached[s]:
+                    n2 = Node("", state=s, cost=c, parent=node, action=a)
+                    reached[s] = c
+                    frontier.add(n2, n2.cost + heuristic(n2.state))
         return NoSolution(reached)
